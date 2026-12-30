@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Tesla authorization</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;color:#222}
+textarea{width:100%;height:6rem;font-family:ui-monospace,monospace;font-size:14px}button{font-size:16px;padding:.5rem 1rem;margin-top:.5rem}</style></head>
+<body><h1>Tesla authorization</h1>
+<p id="msg">Reading the response from Tesla...</p>
+<textarea id="out" readonly hidden></textarea>
+<button id="copy" hidden>Copy</button>
+<p id="hint" hidden>Send this whole text back to your assistant. It expires in a few minutes and can only be used once.</p>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var msg = document.getElementById('msg'), out = document.getElementById('out');
+  if (q.get('code')) {
+    msg.textContent = 'Approved. Copy the text below:';
+    out.value = location.href; out.hidden = false;
+    document.getElementById('copy').hidden = false;
+    document.getElementById('hint').hidden = false;
+  } else if (q.get('error')) {
+    msg.textContent = 'Tesla returned an error: ' + q.get('error') + ' ' + (q.get('error_description') || '');
+  } else {
+    msg.textContent = 'No authorization code in this link.';
+  }
+  document.getElementById('copy').onclick = function(){ out.select(); navigator.clipboard && navigator.clipboard.writeText(out.value); };
+  if (q.get('code') && history.replaceState) { history.replaceState(null, '', location.pathname); }
+})();
+</script>
+</body></html>
